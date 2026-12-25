@@ -11,6 +11,7 @@ if str(ROOT_DIR) not in sys.path:
 
 import streamlit as st
 from dashboard.data_loader import load_dashboard_bundle, render_sidebar_filters
+from dashboard.theme import inject_theme_css
 
 st.set_page_config(
     page_title="Zippto Night Owl Analytics",
@@ -18,6 +19,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+inject_theme_css()
 
 bundle = load_dashboard_bundle()
 filters = render_sidebar_filters(bundle)

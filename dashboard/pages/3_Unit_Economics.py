@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -16,29 +15,27 @@ from dashboard.data_loader import (
     render_kpi_grid,
     render_sidebar_filters,
 )
+from dashboard.theme import PALETTE, inject_theme_css, render_callout, render_page_hero, style_plotly
 
+inject_theme_css()
 bundle = st.session_state.get("bundle") or load_dashboard_bundle()
 filters = st.session_state.get("filters") or render_sidebar_filters(bundle)
 df_f, cal_f = apply_filters(bundle, filters)
 kpis = compute_dynamic_kpis(df_f, cal_f, filters)
 
-st.title("💰 Unit Economics & Cost Breakdown")
-st.caption(
-    "Net Revenue = 22% × (GMV − Discount) + Delivery Fee | "
-    "Contribution Margin = Net Revenue − Rider Cost − Packaging Cost − Night Store Cost (₹2,300/store-night)."
+render_page_hero(
+    "💰 Unit Economics & Cost Breakdown",
+    "Net Revenue = 22% × (GMV − Discount) + Delivery Fee | Contribution Margin = Net Revenue − Rider − Packaging (₹7) − Store-Night Fixed Cost (₹2,300/night).",
+    filters,
 )
-
 render_kpi_grid(kpis)
-st.markdown("---")
 
 if df_f.empty:
     st.warning("No orders match the current filter selection.")
     st.stop()
 
-# Per-order waterfall comparison (Night vs Day)
 c1, c2 = st.columns(2)
 night_sub = df_f.loc[df_f["is_night"]]
-day_sub = df_f.loc[~df_f["is_night"]]
 
 if not night_sub.empty:
     n_rev = night_sub["net_revenue"].mean()
@@ -50,21 +47,21 @@ if not night_sub.empty:
         go.Waterfall(
             orientation="v",
             measure=["relative", "relative", "relative", "relative", "total"],
-            x=["Net Revenue / Order", "Rider Cost", "Packaging Cost", "Night Store Cost", "Contribution Margin"],
+            x=["Net Revenue", "Rider Cost", "Packaging", "Store-Night Cost", "Contribution Margin"],
             y=[n_rev, -n_rid, -n_pkg, -n_sto, n_cm],
             text=[f"₹{n_rev:.2f}", f"-₹{n_rid:.2f}", f"-₹{n_pkg:.2f}", f"-₹{n_sto:.2f}", f"₹{n_cm:.2f}"],
             textposition="outside",
+            connector={"line": {"color": "rgba(148,163,184,0.35)"}},
             decreasing={"marker": {"color": COLOR_LOSS}},
             increasing={"marker": {"color": COLOR_POS}},
             totals={"marker": {"color": COLOR_LOSS if n_cm < 0 else COLOR_POS}},
         )
     )
     fig_wf.update_layout(title="Night Order Unit Economics Waterfall (INR / Order)")
-    c1.plotly_chart(fig_wf, use_container_width=True)
+    c1.plotly_chart(style_plotly(fig_wf, show_legend=False), use_container_width=True)
 else:
     c1.info("No Night orders in the current filter selection for the Night waterfall.")
 
-# City profitability (Night vs Day)
 city_ue = (
     df_f.groupby(["city", "period"], as_index=False)
     .agg(
@@ -83,14 +80,15 @@ fig_city_cm = px.bar(
     y="cm_per_order",
     color="period",
     barmode="group",
+    color_discrete_map={"Night": PALETTE["night"], "Day": PALETTE["day"]},
     text_auto=".2f",
     title="Contribution Margin per Order by City & Period (INR)",
     labels={"cm_per_order": "CM / Order (INR)", "city": "City"},
 )
-c2.plotly_chart(fig_city_cm, use_container_width=True)
+fig_city_cm.add_hline(y=0, line_dash="dash", line_color="#94A3B8")
+c2.plotly_chart(style_plotly(fig_city_cm), use_container_width=True)
 
-# Hour-wise profitability
-st.subheader("Hour-Wise Profitability (IST)")
+st.markdown('<div class="section-title">Hour-Wise Profitability (IST)</div>', unsafe_allow_html=True)
 hr_ue = (
     df_f.groupby("hour_ist", as_index=False)
     .agg(
@@ -105,22 +103,21 @@ hr_ue = (
     )
     .sort_values("hour_ist")
 )
-hr_ue["color"] = hr_ue["cm_per_order"].apply(lambda v: "Positive" if v >= 0 else "Negative")
+hr_ue["Status"] = hr_ue["cm_per_order"].apply(lambda v: "Margin Positive" if v >= 0 else "Margin Negative")
 fig_hr_cm = px.bar(
     hr_ue,
     x="hour_ist",
     y="total_cm",
-    color="color",
-    color_discrete_map={"Positive": COLOR_POS, "Negative": COLOR_LOSS},
+    color="Status",
+    color_discrete_map={"Margin Positive": COLOR_POS, "Margin Negative": COLOR_LOSS},
     title="Total Contribution Margin by Hour of Day (INR)",
     labels={"hour_ist": "Hour (IST)", "total_cm": "Total Contribution Margin (INR)"},
 )
 fig_hr_cm.update_xaxes(dtick=1)
-st.plotly_chart(fig_hr_cm, use_container_width=True)
+st.plotly_chart(style_plotly(fig_hr_cm, height=370), use_container_width=True)
 
-# Night store-night cost & calendar diagnostics
-st.subheader("Store-Night Fixed Cost Calendar & City Economics")
 if not cal_f.empty:
+    st.markdown('<div class="section-title">Store-Night Fixed Cost Calendar & City Economics</div>', unsafe_allow_html=True)
     cal_city = (
         cal_f.groupby("city", as_index=False)
         .agg(
@@ -149,7 +146,7 @@ if not cal_f.empty:
         hide_index=True,
     )
 
-st.subheader("Detailed City & Period Revenue/Cost Table")
+st.markdown('<div class="section-title">Detailed City & Period Revenue / Cost Table</div>', unsafe_allow_html=True)
 st.dataframe(
     city_ue.style.format(
         {

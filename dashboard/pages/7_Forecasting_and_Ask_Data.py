@@ -2,23 +2,34 @@
 
 from __future__ import annotations
 
-import plotly.graph_objects as go
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard.data_loader import load_dashboard_bundle, render_sidebar_filters
+from dashboard.theme import PALETTE, inject_theme_css, render_callout, render_page_hero, style_plotly
 from src.chatbot import ZipptoAnalyticsChatbot
 
+inject_theme_css()
 bundle = st.session_state.get("bundle") or load_dashboard_bundle()
 filters = st.session_state.get("filters") or render_sidebar_filters(bundle)
 
-st.title("🤖 4-Week Night Demand Forecast & Ask the Data")
+render_page_hero(
+    "🤖 4-Week Night Demand Forecast & Ask the Data",
+    "Bonus B: Damped Holt-Winters 28-day demand forecast with prediction intervals | Bonus C: Safe read-only natural-language analytics assistant.",
+    filters,
+)
 
 tab_fc, tab_chat = st.tabs(["📈 Bonus B: 4-Week Night Demand Forecast", "💬 Bonus C: Ask the Data Assistant"])
 
 with tab_fc:
     fc = bundle["forecast"]
-    st.subheader(f"Best Model: {fc['best_model']} (Selected via 14-Day Time-Based Holdout)")
+    ev_best = fc["evaluation_metrics"].iloc[0]
+    render_callout(
+        f"<strong>Selected Model:</strong> {fc['best_model']} — 14-Day Holdout MAPE: <strong>{ev_best['MAPE_pct']:.2f}%</strong>, "
+        f"RMSE: <strong>{ev_best['RMSE']:.2f}</strong> orders/day, 95% PI Coverage: <strong>{ev_best['PI95_coverage_pct']:.1f}%</strong>.",
+        variant="success",
+    )
 
     ev_df = fc["evaluation_metrics"]
     st.dataframe(
@@ -45,7 +56,7 @@ with tab_fc:
             y=hist["night_orders"],
             name="Actual Daily Night Orders (W9–W16)",
             mode="lines+markers",
-            line={"color": "#6366F1", "width": 2},
+            line={"color": PALETTE["night"], "width": 2},
         )
     )
     fig.add_trace(
@@ -64,7 +75,7 @@ with tab_fc:
             mode="lines",
             line={"width": 0},
             fill="tonexty",
-            fillcolor="rgba(16, 185, 129, 0.18)",
+            fillcolor="rgba(52, 211, 153, 0.18)",
             name="95% Prediction Interval",
         )
     )
@@ -74,7 +85,7 @@ with tab_fc:
             y=fut["forecast"],
             name="28-Day Forecast (W17–W20)",
             mode="lines+markers",
-            line={"color": "#10B981", "width": 3},
+            line={"color": PALETTE["treat"], "width": 3},
         )
     )
     fig.update_layout(
@@ -82,11 +93,11 @@ with tab_fc:
         xaxis_title="Date (IST)",
         yaxis_title="Night Orders / Day",
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(style_plotly(fig, height=400), use_container_width=True)
 
     c1, c2 = st.columns(2)
     wf = fc["weekly_forecast_4w"]
-    c1.subheader("Weekly 4-Week Forecast Summary (Weeks 17–20)")
+    c1.markdown('<div class="section-title">Weekly 4-Week Forecast Summary (Weeks 17–20)</div>', unsafe_allow_html=True)
     c1.dataframe(
         wf[["week_num", "week_start", "forecast_orders", "lower_80", "upper_80", "lower_95", "upper_95"]].style.format(
             {
@@ -107,12 +118,13 @@ with tab_fc:
         y="night_orders",
         title="Average Night Orders by Day of Week",
         text_auto=".1f",
+        color_discrete_sequence=[PALETTE["accent"]],
     )
-    c2.plotly_chart(fig_dow, use_container_width=True)
+    c2.plotly_chart(style_plotly(fig_dow, height=340, show_legend=False), use_container_width=True)
 
 with tab_chat:
-    st.subheader("Ask the Data (Validated Read-Only Analytics Assistant)")
-    st.caption("Ask business questions about profitability, cities, hourly demand, free-delivery experiment, customer behavior, forecasting, or data quality.")
+    st.markdown('<div class="section-title">Ask the Data (Validated Read-Only Analytics Assistant)</div>', unsafe_allow_html=True)
+    st.caption("Ask business questions about profitability, cities, hourly demand, free-delivery experiment, customer behavior, forecasting, or data quality. Arbitrary SQL execution is strictly blocked.")
 
     if "chatbot" not in st.session_state:
         st.session_state["chatbot"] = ZipptoAnalyticsChatbot(

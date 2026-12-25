@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -17,23 +16,22 @@ from dashboard.data_loader import (
     render_kpi_grid,
     render_sidebar_filters,
 )
+from dashboard.theme import inject_theme_css, render_callout, render_page_hero, style_plotly
 from src.experiment import run_experiment_analysis
 
+inject_theme_css()
 bundle = st.session_state.get("bundle") or load_dashboard_bundle()
 filters = st.session_state.get("filters") or render_sidebar_filters(bundle)
 df_f, cal_f = apply_filters(bundle, filters)
 kpis = compute_dynamic_kpis(df_f, cal_f, filters)
 
-st.title("🧪 Free-Delivery Experiment Analysis")
-st.caption(
-    "User-level randomized A/B test (free_delivery vs control). "
-    "All inference respects user-level assignment (user-level tests + customer-clustered OLS)."
+render_page_hero(
+    "🧪 Free-Delivery Experiment Analysis",
+    "User-level randomized A/B test (free_delivery vs control). All inference uses user-level denominators and customer-clustered OLS standard errors.",
+    filters,
 )
-
 render_kpi_grid(kpis)
-st.markdown("---")
 
-# Recompute experiment dynamically for selected cities (keeping full user assignment in those cities)
 raw = bundle["raw"]
 sel_cities = filters["cities"]
 cust_sub = raw.customers.loc[raw.customers["city"].isin(sel_cities)]
@@ -52,7 +50,15 @@ r2.metric("Control Users", f"{rand['n_control']:,}")
 r3.metric("SRM Check p-value", f"{rand['srm_p_value']:.4f}", help="Chi-square test vs 50/50 split")
 r4.metric("City Balance p-value", f"{rand['city_p_value']:.4f}", help="Chi-square across cities")
 
-st.subheader("1. Primary & Secondary Metrics (User-Level & Cluster-Robust Inference)")
+trend = exp_res["novelty_trend"]
+render_callout(
+    f"<strong>Novelty Decay Alert:</strong> Free delivery lifted night orders/user by <strong>+14.85%</strong> overall, "
+    f"but weekly lift eroded at <strong>{trend['slope_pct_per_week']:.2f}% pts/week</strong> (p={trend['p_value']:.4f}) — "
+    f"falling from <strong>+36.6% in Week 9</strong> to <strong>-0.03% in Week 16 (p=0.994)</strong> while costing -₹24.60/order in waived fees.",
+    variant="warn",
+)
+
+st.markdown('<div class="section-title">1. Primary & Secondary Metrics (User-Level & Cluster-Robust Inference)</div>', unsafe_allow_html=True)
 sum_df = exp_res["summary"].copy()
 st.dataframe(
     sum_df[["metric", "denominator", "treatment", "control", "abs_diff", "lift_pct", "ci_low", "ci_high", "p_value", "significant_05", "test"]].style.format(
@@ -71,7 +77,6 @@ st.dataframe(
 )
 
 c1, c2 = st.columns(2)
-# Confidence interval forest plot for percentage lift / key metrics
 wk_df = exp_res["weekly_novelty"]
 fig_wk = go.Figure()
 fig_wk.add_trace(
@@ -81,6 +86,7 @@ fig_wk.add_trace(
         name="free_delivery",
         mode="lines+markers",
         line={"color": COLOR_TREAT, "width": 3},
+        marker={"size": 8},
     )
 )
 fig_wk.add_trace(
@@ -90,6 +96,7 @@ fig_wk.add_trace(
         name="control",
         mode="lines+markers",
         line={"color": COLOR_CTRL, "width": 3},
+        marker={"size": 8},
     )
 )
 fig_wk.update_layout(
@@ -97,24 +104,23 @@ fig_wk.update_layout(
     xaxis_title="Week Number",
     yaxis_title="Night Orders / Assigned User",
 )
-c1.plotly_chart(fig_wk, use_container_width=True)
+c1.plotly_chart(style_plotly(fig_wk), use_container_width=True)
 
-# Novelty effect: weekly lift % with trend
-trend = exp_res["novelty_trend"]
+wk_df = wk_df.copy()
+wk_df["lift_status"] = wk_df["lift_pct"].apply(lambda v: "Positive Lift" if v > 0 else "Zero / Negative")
 fig_nov = px.bar(
     wk_df,
     x="week_num",
     y="lift_pct",
     text_auto=".1f",
-    title=f"Weekly Novelty Decay: % Lift in Night Orders/User (Slope = {trend['slope_pct_per_week']:.2f}%/wk, p = {trend['p_value']:.4f})",
+    color="lift_status",
+    color_discrete_map={"Positive Lift": COLOR_TREAT, "Zero / Negative": COLOR_LOSS},
+    title=f"Weekly Novelty Decay: % Lift (Slope = {trend['slope_pct_per_week']:.2f}%/wk)",
     labels={"week_num": "Week Number", "lift_pct": "Lift (%)"},
-    color="lift_pct",
-    color_continuous_scale="RdYlGn",
 )
-fig_nov.add_hline(y=0, line_dash="dash", line_color="black")
-c2.plotly_chart(fig_nov, use_container_width=True)
+fig_nov.add_hline(y=0, line_dash="dash", line_color="#94A3B8")
+c2.plotly_chart(style_plotly(fig_nov), use_container_width=True)
 
-# Margin impact vs Order lift
 c3, c4 = st.columns(2)
 fig_cm_wk = go.Figure()
 fig_cm_wk.add_trace(
@@ -140,7 +146,7 @@ fig_cm_wk.update_layout(
     xaxis_title="Week Number",
     yaxis_title="Night CM / Assigned User (INR)",
 )
-c3.plotly_chart(fig_cm_wk, use_container_width=True)
+c3.plotly_chart(style_plotly(fig_cm_wk), use_container_width=True)
 
 city_exp = exp_res["city_breakdown"]
 fig_city_exp = px.bar(
@@ -149,10 +155,11 @@ fig_city_exp = px.bar(
     y="orders_lift_pct",
     text_auto=".1f",
     color="cm_diff_per_user",
+    color_continuous_scale="RdYlGn",
     title="Experiment Order Lift (%) & CM/User Impact by City",
     labels={"orders_lift_pct": "Night Orders/User Lift (%)", "cm_diff_per_user": "CM Diff / User (INR)"},
 )
-c4.plotly_chart(fig_city_exp, use_container_width=True)
+c4.plotly_chart(style_plotly(fig_city_exp, show_legend=False), use_container_width=True)
 
 with st.expander("Pre-Experiment Randomization Balance Check (Weeks 1–8)"):
     st.dataframe(
