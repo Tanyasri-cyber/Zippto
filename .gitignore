@@ -1,0 +1,19 @@
+# Python environment & secrets
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large / derived artifacts if needed (keep processed data lightweight or regenerate via pipeline)
+*.log
+*.tmp

@@ -1,0 +1,20 @@
+metric,postgres_sql,python_value,exact_match
+Q1 Delivered orders (16w),316981,316981,True
+Q2 Net GMV Bengaluru,32123771.74,32123771.74,True
+Q3 Night share %,16.8904,16.8904,True
+Q4 Night AOV,475.08,475.08,True
+Q4 Day AOV,575.3,575.3,True
+Q5 Night On-time %,80.3122,80.3122,True
+Q5 Day On-time %,66.584,66.584,True
+Q6 Night CM/order,-21.52,-21.52,True
+Q6 Day CM/order,97.17,97.17,True
+Q7 Worst Night City,Hyderabad,Hyderabad,True
+Q7 Worst Night CM/order,-52.14,-52.14,True
+Q8 Night Repeat Rate %,85.7159,85.7159,True
+Q9 Night Refund %,2.7188,2.7188,True
+Q9 Day Refund %,1.8104,1.8104,True
+Q10 Duplicates Removed,3702,3702,True
+Q11 Raw UTC Rows,102224,102224,True
+Q12 Free Delivery Rate,0.746706,0.746706,True
+Q12 Control Rate,0.650129,0.650129,True
+Q12 Lift %,14.855,14.855,True

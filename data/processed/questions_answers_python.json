@@ -1,0 +1,167 @@
+[
+  {
+    "q_num": 1,
+    "question": "Number of delivered orders after cleaning across all 16 weeks",
+    "answer_summary": "316,981",
+    "values": {
+      "delivered_orders": 316981
+    },
+    "interpretation": "316,981 valid customer-delivered orders remain over 16 weeks (Aug 3 \u2013 Nov 22, 2026) after removing 3,702 duplicates, 900 test orders, 8,661 cancelled orders, and linking 10,005 refund rows."
+  },
+  {
+    "q_num": 2,
+    "question": "Net GMV (GMV minus refunds) by city since launch, ranked",
+    "answer_summary": "#1 Bengaluru: INR 32,123,771.74; #2 Mumbai: INR 29,164,027.49; #3 Gurugram: INR 17,017,372.66; #4 Hyderabad: INR 16,815,852.52",
+    "values": [
+      {
+        "city": "Bengaluru",
+        "net_gmv": 32123771.74,
+        "rank": 1
+      },
+      {
+        "city": "Mumbai",
+        "net_gmv": 29164027.49,
+        "rank": 2
+      },
+      {
+        "city": "Gurugram",
+        "net_gmv": 17017372.66,
+        "rank": 3
+      },
+      {
+        "city": "Hyderabad",
+        "net_gmv": 16815852.52,
+        "rank": 4
+      }
+    ],
+    "interpretation": "Bengaluru (INR 32.12M) and Mumbai (INR 29.16M) drive 64.4% of post-launch Net GMV (INR 95.12M total), roughly double Gurugram (INR 17.02M) and Hyderabad (INR 16.82M)."
+  },
+  {
+    "q_num": 3,
+    "question": "Percentage share of night orders since launch",
+    "answer_summary": "16.89% (29,343 / 173,726)",
+    "values": {
+      "night_orders": 29343,
+      "total_orders_since_launch": 173726,
+      "night_share_pct": 16.890390615106547
+    },
+    "interpretation": "Nearly 1 in 6 orders (16.89%) since Week 9 launch occur between 00:00 and 04:00 IST, proving meaningful late-night demand volume."
+  },
+  {
+    "q_num": 4,
+    "question": "Average GMV order value for night and day orders since launch",
+    "answer_summary": "Night: INR 475.08 | Day: INR 575.30",
+    "values": {
+      "night_aov": 475.07597246361996,
+      "day_aov": 575.3007707278558
+    },
+    "interpretation": "Night baskets are 17.4% smaller (INR 475.08 vs INR 575.30), compressing gross goods margin by INR 22.05 per order before delivery fees."
+  },
+  {
+    "q_num": 5,
+    "question": "On-time delivery percentage for night and day orders since launch",
+    "answer_summary": "Night: 80.31% | Day: 66.58%",
+    "values": {
+      "night_on_time_pct": 80.31216985311659,
+      "day_on_time_pct": 66.58401612378188
+    },
+    "interpretation": "Night SLA adherence (80.31% within 15 min promise) outperforms Day (66.58% within 10 min promise) due to lower traffic congestion and a 5-minute wider SLA buffer."
+  },
+  {
+    "q_num": 6,
+    "question": "Contribution margin per order for night and day since launch (incl. zero-order store-nights)",
+    "answer_summary": "Night: INR -21.52 | Day: INR 97.17",
+    "values": {
+      "night_cm_per_order": -21.521774515216574,
+      "day_cm_per_order": 97.17427785265578,
+      "zero_order_store_nights": 0
+    },
+    "interpretation": "Night delivery loses INR 21.52/order (-INR 631.5K total) vs +INR 97.17/order (+INR 14.03M total) during the day, driven by INR 70.23/order fixed store cost and INR 58/order rider payout. All 896 store-nights had >=10 orders (0 zero-order nights)."
+  },
+  {
+    "q_num": 7,
+    "question": "City with the most negative contribution margin per night order",
+    "answer_summary": "Hyderabad: INR -52.14/order",
+    "values": [
+      {
+        "city": "Hyderabad",
+        "orders": 5061,
+        "cm_per_order": -52.14308919185932,
+        "total_cm": -263896.1744
+      },
+      {
+        "city": "Gurugram",
+        "orders": 5239,
+        "cm_per_order": -50.654695896163396,
+        "total_cm": -265379.95180000004
+      },
+      {
+        "city": "Mumbai",
+        "orders": 8973,
+        "cm_per_order": -9.40840082469631,
+        "total_cm": -84421.58059999999
+      },
+      {
+        "city": "Bengaluru",
+        "orders": 10070,
+        "cm_per_order": -1.7691879642502475,
+        "total_cm": -17815.722799999992
+      }
+    ],
+    "interpretation": "Hyderabad is worst at -INR 52.14/night order (closely followed by Gurugram at -INR 50.65), because fixed INR 2,300/store-night cost spreads across ~22.6 orders/store-night vs ~45.0 in Bengaluru (-INR 1.77/order)."
+  },
+  {
+    "q_num": 8,
+    "question": "Night repeat rate (% of night customers with >=2 night orders since launch)",
+    "answer_summary": "85.72% (7,687 / 8,968)",
+    "values": {
+      "repeat_users": 7687,
+      "total_night_users": 8968,
+      "night_repeat_rate_pct": 85.71587867975022
+    },
+    "interpretation": "85.72% of night buyers placed repeat night orders in 8 weeks, showing strong product-market stickiness among night-owl customers despite poor unit economics."
+  },
+  {
+    "q_num": 9,
+    "question": "Refund rate (refunded GMV / GMV) for night and day orders since launch",
+    "answer_summary": "Night: 2.72% | Day: 1.81%",
+    "values": {
+      "night_refund_rate_pct": 2.718752410706824,
+      "day_refund_rate_pct": 1.8103980846462953
+    },
+    "interpretation": "Night refund rate (2.72% of GMV) is 50% higher than Day (1.81%), indicating greater late-night fulfillment/inventory mismatch issues."
+  },
+  {
+    "q_num": 10,
+    "question": "Number of duplicate order rows removed",
+    "answer_summary": "3,702",
+    "values": {
+      "duplicate_rows_removed": 3702
+    },
+    "interpretation": "3,702 duplicate order_id rows removed: 1,133 exact row duplicates and 2,569 near-duplicates differing only in city spelling and/or UTC vs IST encoding."
+  },
+  {
+    "q_num": 11,
+    "question": "Number of raw rows containing UTC timestamps",
+    "answer_summary": "102,224",
+    "values": {
+      "raw_utc_rows": 102224
+    },
+    "interpretation": "102,224 raw rows (30.04% of 340,249) came from legacy_pos in UTC ('Z'). Converting to IST (+05:30) fixed 17,710 raw rows (15,484 cleaned delivered) that would otherwise be misclassified between Day and Night."
+  },
+  {
+    "q_num": 12,
+    "question": "Night orders per assigned user (free_delivery vs control) and % lift",
+    "answer_summary": "Free Delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%",
+    "values": {
+      "free_delivery_orders": 15754,
+      "free_delivery_users": 21098,
+      "free_delivery_rate": 0.74670584889563,
+      "control_orders": 13589,
+      "control_users": 20902,
+      "control_rate": 0.6501291742416994,
+      "lift_pct": 14.854997818945147
+    },
+    "interpretation": "Free delivery lifted night order volume per assigned user by +14.86% (0.7467 vs 0.6501, p < 0.0001), but waiving the INR 25 fee deepened per-order losses and doubled total night CM loss per assigned user."
+  }
+]
